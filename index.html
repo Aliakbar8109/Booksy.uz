@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Booksy.uz</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#fff;--card:#F4F2ED;--ink:#1B1B1F;--mute:#7A7A83;--coral:#EE4B3E;--yel:#FFC93C;--blue:#3D5AFE;--mint:#1FBF92}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Manrope',system-ui,sans-serif;min-height:100vh;position:relative;overflow-x:hidden}
+.spot{position:absolute;border-radius:50%;z-index:0}
+main{position:relative;z-index:1;padding:20px 16px 130px}
+.top{display:flex;align-items:center;gap:10px;color:var(--mute);font-weight:500}
+.logo{width:36px;height:36px;border-radius:50%;background:var(--ink);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center}
+.title{text-align:center;margin:26px 0 22px}
+.title h1{margin:0;font-size:26px;font-weight:800}
+.title p{margin:4px 0 0;color:var(--mute);font-size:14px}
+.card{background:var(--card);border-radius:22px;padding:14px 16px;margin-bottom:12px;display:flex;align-items:center;gap:14px}
+.ico{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;flex:none;color:var(--ink)}
+.card small{display:block;color:var(--mute);font-size:13px}
+.card b{font-size:17px;font-weight:700}
+.svc{background:#fff;border:2px solid var(--card);display:block}
+.svc b{display:block;margin-bottom:8px}
+.svc span{font-weight:800}
+.svc em{font-style:normal;color:var(--mute);margin-left:10px;font-size:14px}
+h2{font-size:15px;margin:22px 4px 10px;font-weight:700}
+.pay{display:flex;gap:8px}
+.pay button{flex:1;border:2px solid var(--card);background:#fff;border-radius:16px;padding:12px 0;font:700 15px 'Manrope',sans-serif;color:var(--ink)}
+.pay button.on{border-color:var(--ink);background:var(--yel)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:2;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#fff 28%)}
+.cta{width:100%;border:0;border-radius:18px;background:var(--coral);color:#fff;font:800 18px 'Manrope',sans-serif;padding:18px;transition:transform .15s,opacity .2s}
+.cta:active{transform:scale(.98)}
+.cta:disabled{opacity:.7}
+.ok{position:fixed;inset:0;z-index:5;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.ok.show{display:flex}
+.ok svg{width:170px;height:170px}
+.ok .c{fill:var(--mint);transform-origin:center;animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+.ok .t{fill:none;stroke:#fff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:90;stroke-dashoffset:90;animation:draw .45s .35s ease-out forwards}
+.ok h3{font-size:26px;font-weight:800;margin:26px 0 8px}
+.ok p{margin:0;color:var(--mute);line-height:1.5}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.ok .c,.ok .t{animation:none;stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="spot" style="width:240px;height:240px;right:-90px;top:-70px;background:var(--yel)"></div>
+<div class="spot" style="width:150px;height:150px;left:-70px;top:330px;background:var(--mint);opacity:.85"></div>
+<div class="spot" style="width:90px;height:90px;right:-30px;top:520px;background:var(--blue)"></div>
+
+<main>
+  <div class="top"><div class="logo">B</div>О нас</div>
+  <div class="title"><h1>Booksy.uz</h1><p>г. Ташкент, ул. Амира Темура, 12</p></div>
+
+  <div class="card"><div class="ico" id="av" style="background:var(--coral)">А</div><div><small>Мастер</small><b id="master">Андрей</b></div></div>
+  <div class="card"><div class="ico" style="background:var(--yel)">📅</div><div><small id="date">Сегодня</small><b id="time">14:00</b></div></div>
+  <div class="card svc"><b id="svc">Стрижка и борода</b><span id="price">120 000 сум</span><em id="dur">45 мин</em></div>
+
+  <h2>Способ оплаты</h2>
+  <div class="pay" id="pay"><button class="on">Payme</button><button>Click</button><button>Карта</button></div>
+</main>
+
+<div class="bar"><button class="cta" id="go">Оплатить</button></div>
+
+<div class="ok" id="ok" role="status">
+  <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="c" cx="60" cy="60" r="56"/><path class="t" d="M36 62l16 16 32-34"/></svg>
+  <h3>Вы успешно записались!</h3>
+  <p id="okText"></p>
+</div>
+
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const q = new URLSearchParams(location.search);
+const v = (k, d) => q.get(k) || d;
+const data = {
+  name: v('name', 'Гость'), svc: v('svc', 'Стрижка и борода'), master: v('master', 'Андрей'),
+  time: v('time', '14:00'), date: v('date', 'Сегодня'), price: Number(v('price', 120000)), dur: v('dur', 45)
+};
+const money = n => n.toLocaleString('ru-RU').replace(/\u00a0/g, ' ') + ' сум';
+document.getElementById('master').textContent = data.master;
+document.getElementById('av').textContent = data.master[0];
+document.getElementById('date').textContent = data.date;
+document.getElementById('time').textContent = data.time;
+document.getElementById('svc').textContent = data.svc;
+document.getElementById('price').textContent = money(data.price);
+document.getElementById('dur').textContent = data.dur + ' мин';
+
+let method = 'Payme';
+document.querySelectorAll('#pay button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#pay button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); method = b.textContent;
+});
+
+const go = document.getElementById('go');
+go.onclick = () => {
+  go.disabled = true; go.textContent = 'Оплата…';
+  setTimeout(() => {
+    document.getElementById('okText').textContent = data.svc + ', ' + data.master + '\n' + data.date + ', ' + data.time;
+    document.getElementById('okText').style.whiteSpace = 'pre-line';
+    document.getElementById('ok').classList.add('show');
+    if (tg) setTimeout(() => tg.sendData(JSON.stringify({ ...data, method })), 2600);
+  }, 1200);
+};
+</script>
+</body>
+</html>
