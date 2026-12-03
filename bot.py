@@ -15,7 +15,7 @@ from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 # ---------- НАСТРОЙКИ (поменяй под себя) ----------
 TOKEN = os.getenv("BOT_TOKEN")
-WEBAPP_URL = os.getenv("WEBAPP_URL", "https://Booksy.uz/index.html")  # ссылка на мини-приложение (HTTPS)
+WEBAPP_URL = os.getenv("WEBAPP_URL", "https://aliakbar8109.github.io/Booksy.uz/")  # ссылка на мини-приложение (HTTPS)
 MASTER_CHAT_ID = int(os.getenv("MASTER_CHAT_ID", "0"))  # твой chat id, чтобы получать уведомления (0 = выключено)
 
 SERVICES = {
