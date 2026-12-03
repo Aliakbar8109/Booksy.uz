@@ -14,7 +14,7 @@ from aiogram.types import (CallbackQuery, KeyboardButton, Message,
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 
 # ---------- НАСТРОЙКИ (поменяй под себя) ----------
-TOKEN = os.getenv("BOT_TOKEN", "9168587009:AAGXYWMljKVqlrBE80zTOWS4IlB-mS5DYpQ")
+TOKEN = os.getenv("BOT_TOKEN")
 WEBAPP_URL = os.getenv("WEBAPP_URL", "https://Booksy.uz/index.html")  # ссылка на мини-приложение (HTTPS)
 MASTER_CHAT_ID = int(os.getenv("MASTER_CHAT_ID", "0"))  # твой chat id, чтобы получать уведомления (0 = выключено)
 
